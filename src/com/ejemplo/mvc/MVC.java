@@ -4,6 +4,8 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Scanner;
 
+import javax.swing.SwingUtilities;
+
 import com.ejemplo.mvc.controlador.PersonaController;
 import com.ejemplo.mvc.modelo.PersonaRepository;
 import com.ejemplo.mvc.modelo.PersonaRepositoryFactory;
@@ -12,9 +14,9 @@ import com.ejemplo.mvc.vista.PersonaView;
 
 public class MVC {
 
-	public static void main(String[] args) {
+    public static void main(String[] args) {
 
-		String repositorioTipo = "MEMORY";
+    	String repositorioTipo = "MEMORY";
 		Scanner conf = null;
 		File file = new File("config.txt");
 		try {
@@ -36,17 +38,23 @@ public class MVC {
 		} catch (IOException error) {
 			System.out.println("Error: " + error.getMessage());
 		}	
-		
-		PersonaRepository repositorio 
-			= PersonaRepositoryFactory.crear(
-					PersonaRepositoryFactory.Tipo.valueOf(repositorioTipo));
-		PersonaService servicio = new PersonaService(repositorio);
-		Scanner scanner = new Scanner(System.in);
-		PersonaView vista = new PersonaView(scanner);
-		PersonaController controlador = 
-				new PersonaController(servicio, vista);
-		controlador.iniciar();
-		scanner.close();
-	}
 
+        PersonaRepository repositorio =
+                PersonaRepositoryFactory.crear(
+                    PersonaRepositoryFactory.Tipo.valueOf(
+                            repositorioTipo));
+
+        PersonaService servicio =
+                new PersonaService(repositorio);
+
+        SwingUtilities.invokeLater(() -> {
+
+            PersonaView vista = new PersonaView();
+
+            PersonaController controlador =
+                    new PersonaController(servicio, vista);
+
+            controlador.iniciar();
+        });
+    }
 }
